@@ -1,0 +1,574 @@
+import os
+
+# Create a simplified, self-contained portfolio as index.html
+# No external dependencies - everything inline
+
+portfolio_html = '''<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sackcini M - Portfolio</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 60px 20px 40px;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .header .title {
+            font-size: 1.2rem;
+            color: #a0aec0;
+            margin-bottom: 20px;
+        }
+        
+        .header .badge {
+            display: inline-block;
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        
+        .header .desc {
+            max-width: 600px;
+            margin: 0 auto 30px;
+            color: #94a3b8;
+            font-size: 1.05rem;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 28px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: #fff;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        
+        .btn-secondary:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        .social-links a {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .social-links a:hover {
+            background: #667eea;
+            transform: translateY(-3px);
+        }
+        
+        /* Sections */
+        .section {
+            margin-top: 50px;
+            padding: 30px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, #667eea 0%, transparent 100%);
+            margin-left: 10px;
+        }
+        
+        /* Skills */
+        .skills-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .skill-tag {
+            padding: 8px 16px;
+            background: rgba(102, 126, 234, 0.15);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 25px;
+            font-size: 0.9rem;
+            color: #a5b4fc;
+            transition: all 0.3s ease;
+        }
+        
+        .skill-tag:hover {
+            background: rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        /* Experience */
+        .exp-item {
+            margin-bottom: 25px;
+            padding-left: 20px;
+            border-left: 3px solid #667eea;
+        }
+        
+        .exp-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .exp-item h3 {
+            font-size: 1.1rem;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        
+        .exp-item .company {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+        
+        .exp-item ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .exp-item ul li {
+            padding: 4px 0;
+            padding-left: 16px;
+            position: relative;
+            color: #cbd5e1;
+            font-size: 0.9rem;
+        }
+        
+        .exp-item ul li::before {
+            content: '->';
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        /* Projects */
+        .project-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .project-card:hover {
+            border-color: rgba(102, 126, 234, 0.4);
+            transform: translateY(-3px);
+        }
+        
+        .project-card h3 {
+            font-size: 1.05rem;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+        
+        .project-card .tech {
+            color: #a5b4fc;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+        
+        .project-card p {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+        
+        .project-card .project-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .project-card .project-link:hover {
+            text-decoration: underline;
+        }
+        
+        .project-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        
+        .project-tag {
+            padding: 4px 10px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 15px;
+            font-size: 0.75rem;
+            color: #a5b4fc;
+        }
+        
+        /* Education */
+        .edu-item {
+            margin-bottom: 15px;
+        }
+        
+        .edu-item h4 {
+            font-size: 1rem;
+            color: #fff;
+            margin-bottom: 3px;
+        }
+        
+        .edu-item .school {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        
+        .edu-item .score {
+            color: #a5b4fc;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        /* Certifications */
+        .cert-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .cert-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .cert-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .cert-card h4 {
+            font-size: 0.95rem;
+            color: #fff;
+        }
+        
+        .cert-card p {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+        
+        /* Contact */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .contact-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            text-decoration: none;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        
+        .contact-card:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+        }
+        
+        .contact-card .icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+        
+        .contact-card h4 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+        
+        .contact-card p {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        
+        /* Mobile */
+        @media (max-width: 600px) {
+            .header h1 { font-size: 2rem; }
+            .btn-group { flex-direction: column; align-items: center; }
+            .section { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="badge">Available for Opportunities</div>
+            <h1>Sackcini M</h1>
+            <div class="title">Python Developer | Full Stack Developer | QA Engineer</div>
+            <div class="desc">
+                Computer Science Engineering student passionate about building scalable web applications, 
+                integrating AI/ML solutions, and ensuring software quality through rigorous testing.
+            </div>
+            <div class="btn-group">
+                <a href="#projects" class="btn btn-primary">View Projects</a>
+                <a href="https://github.com/sackcini" class="btn btn-secondary" target="_blank">GitHub</a>
+            </div>
+            <div class="social-links">
+                <a href="https://github.com/sackcini" target="_blank" title="GitHub">GH</a>
+                <a href="https://www.linkedin.com/in/sackcini-m-5910732a5" target="_blank" title="LinkedIn">LI</a>
+                <a href="mailto:sackcinim@gmail.com" title="Email">@</a>
+                <a href="tel:+918072310217" title="Phone">Ph</a>
+            </div>
+        </div>
+        
+        <!-- About -->
+        <div class="section" id="about">
+            <div class="section-title">About Me</div>
+            <p style="color: #cbd5e1; line-height: 1.7;">
+                I am a motivated Computer Science Engineering student with hands-on experience in Python, 
+                web development, and software testing. Currently interning as a Python Full Stack Developer 
+                at Global Quest Technologies, I thrive on solving real-world problems through clean, efficient code.
+                My journey spans from developing responsive web applications with Django and Flask to 
+                integrating Machine Learning models into production-ready systems.
+            </p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 20px;">
+                <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 1.3rem; font-weight: bold; color: #667eea;">B.E. CSE</div>
+                    <div style="font-size: 0.85rem; color: #94a3b8;">2022-2026</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 1.3rem; font-weight: bold; color: #667eea;">2</div>
+                    <div style="font-size: 0.85rem; color: #94a3b8;">Internships</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 1.3rem; font-weight: bold; color: #667eea;">5+</div>
+                    <div style="font-size: 0.85rem; color: #94a3b8;">Projects</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 1.3rem; font-weight: bold; color: #667eea;">8.24</div>
+                    <div style="font-size: 0.85rem; color: #94a3b8;">CGPA</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Skills -->
+        <div class="section" id="skills">
+            <div class="section-title">Technical Skills</div>
+            <div class="skills-grid">
+                <span class="skill-tag">Python</span>
+                <span class="skill-tag">Django</span>
+                <span class="skill-tag">Flask</span>
+                <span class="skill-tag">JavaScript</span>
+                <span class="skill-tag">HTML5</span>
+                <span class="skill-tag">CSS3</span>
+                <span class="skill-tag">Bootstrap</span>
+                <span class="skill-tag">SQL</span>
+                <span class="skill-tag">MySQL</span>
+                <span class="skill-tag">Java</span>
+                <span class="skill-tag">Machine Learning</span>
+                <span class="skill-tag">NLP</span>
+                <span class="skill-tag">REST APIs</span>
+                <span class="skill-tag">Git</span>
+                <span class="skill-tag">Postman</span>
+                <span class="skill-tag">AWS</span>
+                <span class="skill-tag">Manual Testing</span>
+                <span class="skill-tag">SDLC</span>
+                <span class="skill-tag">OOP</span>
+                <span class="skill-tag">DSA</span>
+            </div>
+        </div>
+        
+        <!-- Experience -->
+        <div class="section" id="experience">
+            <div class="section-title">Experience</div>
+            
+            <div class="exp-item">
+                <h3>Python Full Stack Developer Intern</h3>
+                <div class="company">Global Quest Technologies | Jan 2026 - Present</div>
+                <ul>
+                    <li>Developing web applications using Python, Django, and Flask in production environment</li>
+                    <li>Implementing backend functionalities and REST APIs for dynamic web features</li>
+                    <li>Enhancing debugging and problem-solving skills through active code reviews</li>
+                    <li>Collaborating on full-stack project modules following SDLC practices</li>
+                </ul>
+            </div>
+            
+            <div class="exp-item">
+                <h3>AI & Web Developer Intern</h3>
+                <div class="company">Corizo | Mar 2025 - Aug 2025</div>
+                <ul>
+                    <li>Built responsive web applications using HTML, CSS, and JavaScript</li>
+                    <li>Integrated Machine Learning concepts into web-based projects</li>
+                    <li>Gained practical exposure to deploying ML models within web frameworks</li>
+                    <li>Applied mobile-first design principles for cross-device compatibility</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Projects -->
+        <div class="section" id="projects">
+            <div class="section-title">Featured Projects</div>
+            
+            <div class="project-card">
+                <h3>Bus Ticket Booking System</h3>
+                <div class="tech">Python, Django, MySQL</div>
+                <p>Full-stack web application for seat booking, cancellation, and automated fare calculation with secure session handling.</p>
+                <div class="project-tags">
+                    <span class="project-tag">Python</span>
+                    <span class="project-tag">Django</span>
+                    <span class="project-tag">MySQL</span>
+                </div>
+            </div>
+            
+            <div class="project-card">
+                <h3>Speed Typing Test</h3>
+                <div class="tech">JavaScript, HTML5, CSS3</div>
+                <p>Interactive typing speed and accuracy measurement tool with real-time WPM calculation.</p>
+                <a href="https://sackcini.github.io/typing-game/" class="project-link" target="_blank">Live Demo -></a>
+                <div class="project-tags">
+                    <span class="project-tag">JavaScript</span>
+                    <span class="project-tag">HTML5</span>
+                    <span class="project-tag">CSS3</span>
+                </div>
+            </div>
+            
+            <div class="project-card">
+                <h3>CampusID - Blockchain Identity System</h3>
+                <div class="tech">Python, Blockchain, Cryptography</div>
+                <p>Decentralized student identity management system with cryptographic authentication and secure record storage.</p>
+                <div class="project-tags">
+                    <span class="project-tag">Python</span>
+                    <span class="project-tag">Blockchain</span>
+                    <span class="project-tag">Security</span>
+                </div>
+            </div>
+            
+            <div class="project-card">
+                <h3>Spotify Genre Segmentation</h3>
+                <div class="tech">Machine Learning, Python, Scikit-learn</div>
+                <p>ML classification model predicting music genres using audio features with 88% accuracy.</p>
+                <div class="project-tags">
+                    <span class="project-tag">ML</span>
+                    <span class="project-tag">Python</span>
+                    <span class="project-tag">Classification</span>
+                </div>
+            </div>
+            
+            <div class="project-card">
+                <h3>Cardiovascular Disease Prediction</h3>
+                <div class="tech">Machine Learning, Python, Data Analysis</div>
+                <p>Predictive model achieving 92% accuracy in heart disease risk assessment using patient health data.</p>
+                <div class="project-tags">
+                    <span class="project-tag">ML</span>
+                    <span class="project-tag">Data Analysis</span>
+                    <span class="project-tag">Healthcare</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Education -->
+        <div class="section" id="education">
+            <div class="section-title">Education</div>
+            
+            <div class="edu-item">
+                <h4>Bachelor of Engineering - Computer Science and Engineering</h4>
+                <div class="school">Vivekanandha College of Engineering for Women, Namakkal, Tamil Nadu</div>
